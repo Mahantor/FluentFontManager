@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- WinForms' TextRenderer gives GDI/Uniscribe text shaping (needed for Persian), but
+       UseWindowsForms cannot be set inside the WinUI 3 app project: the WindowsDesktop
+       targets would then run WPF's MarkupCompilePass1 over the app's XAML Page items and
+       fail with MC6000. Keeping GDI text in this separate library avoids the clash. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>FontViewer.Preview</RootNamespace>
+    <Platforms>AnyCPU;x64</Platforms>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+</Project>

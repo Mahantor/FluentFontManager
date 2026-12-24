@@ -1,0 +1,275 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="FontViewer.MainWindow"
+    Title="Fluent Font Manager"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Microsoft.UI.Xaml.Controls">
+    <Grid x:Name="RootGrid" RowDefinitions="46,Auto,Auto,*" PreviewKeyDown="RootGrid_PreviewKeyDown">
+        <!-- WinUI's Window has no Resources of its own, so shared styles live on the root grid. -->
+        <Grid.Resources>
+            <Style x:Key="MenuItemButton" TargetType="Button">
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="MinWidth" Value="0"/>
+                <Setter Property="MinHeight" Value="0"/>
+                <Setter Property="Padding" Value="10,8"/>
+                <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                <Setter Property="FontWeight" Value="Normal"/>
+                <Setter Property="CornerRadius" Value="4"/>
+            </Style>
+        </Grid.Resources>
+
+
+        <!-- Title bar (drag region) -->
+        <Grid x:Name="AppTitleBar" Grid.Row="0" Padding="16,0,0,0">
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <FontIcon Glyph="&#xE8D2;" FontSize="16" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+                <TextBlock Text="Fluent Font Manager" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Folder tabs -->
+        <controls:TabView x:Name="Tabs" Grid.Row="1"
+                          Padding="8,0,8,0"
+                          TabWidthMode="SizeToContent"
+                          AddTabButtonClick="TabAddButton_Click"/>
+
+        <!-- Global preview toolbar -->
+        <StackPanel Grid.Row="2" Spacing="8" Margin="12,4,12,10">
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Button Grid.Column="0" x:Name="FoldersBtn" Content="Folders" Click="FoldersBtn_Click" VerticalAlignment="Center"/>
+
+                <ComboBox Grid.Column="1" x:Name="PangramBox" Width="150" VerticalAlignment="Center"
+                          PlaceholderText="Pangram..."
+                          HorizontalContentAlignment="Left"
+                          SelectionChanged="PangramBox_SelectionChanged"/>
+
+                <TextBlock Grid.Column="2" Text="Sample text:" VerticalAlignment="Center"/>
+                <TextBox Grid.Column="3" x:Name="SampleBox" VerticalAlignment="Center"
+                         TextChanged="SampleBox_TextChanged"/>
+            </Grid>
+
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0" Text="Size" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                <Slider Grid.Column="1" x:Name="SizeSlider" Minimum="8" Maximum="200" StepFrequency="1"
+                        Width="170" VerticalAlignment="Center" ValueChanged="SizeSlider_ValueChanged"/>
+                <NumberBox Grid.Column="2" x:Name="SizeBox" Width="96" Minimum="8" Maximum="200"
+                           SpinButtonPlacementMode="Compact" SmallChange="1" VerticalAlignment="Center"
+                           ValueChanged="SizeBox_ValueChanged"/>
+
+                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" Margin="10,0,0,0" VerticalAlignment="Center">
+                    <ToggleButton x:Name="BoldTb" Content="B" FontWeight="Bold" Width="38"
+                                  ToolTipService.ToolTip="Bold" Checked="StyleTb_Checked" Unchecked="StyleTb_Unchecked" Tag="Bold"/>
+                    <ToggleButton x:Name="ItalicTb" Width="38" ToolTipService.ToolTip="Italic"
+                                  Checked="StyleTb_Checked" Unchecked="StyleTb_Unchecked" Tag="Italic">
+                        <TextBlock Text="I" FontStyle="Italic" FontFamily="Georgia"/>
+                    </ToggleButton>
+                    <ToggleButton x:Name="UnderlineTb" Width="38" ToolTipService.ToolTip="Underline"
+                                  Checked="StyleTb_Checked" Unchecked="StyleTb_Unchecked" Tag="Underline">
+                        <Grid>
+                            <TextBlock Text="U"/>
+                            <Border Height="1" VerticalAlignment="Bottom" Margin="0,0,0,1"
+                                    Background="{ThemeResource TextFillColorPrimaryBrush}"/>
+                        </Grid>
+                    </ToggleButton>
+                    <ToggleButton x:Name="StrikeTb" Width="38" ToolTipService.ToolTip="Strikeout"
+                                  Checked="StyleTb_Checked" Unchecked="StyleTb_Unchecked" Tag="Strikeout">
+                        <Grid>
+                            <TextBlock Text="S"/>
+                            <Border Height="1" VerticalAlignment="Center"
+                                    Background="{ThemeResource TextFillColorPrimaryBrush}"/>
+                        </Grid>
+                    </ToggleButton>
+                </StackPanel>
+
+                <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="4" Margin="10,0,0,0" VerticalAlignment="Center">
+                    <Button x:Name="TextColorBtn" ToolTipService.ToolTip="Text color" Width="44">
+                        <Border x:Name="TextColorSwatch" Width="22" Height="16" CornerRadius="3"
+                                BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1"/>
+                        <Button.Flyout>
+                            <Flyout x:Name="TextColorFlyout">
+                                <StackPanel Spacing="8" Width="260">
+                                    <TextBlock Text="Text color"/>
+                                    <controls:ColorPicker x:Name="TextPicker" IsAlphaEnabled="False" ColorChanged="TextPicker_ColorChanged"/>
+                                    <Button Content="Reset" Click="TextReset_Click" HorizontalAlignment="Right"/>
+                                </StackPanel>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+                    <Button x:Name="BackColorBtn" ToolTipService.ToolTip="Preview background color" Width="44">
+                        <Border x:Name="BackColorSwatch" Width="22" Height="16" CornerRadius="3"
+                                BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1"/>
+                        <Button.Flyout>
+                            <Flyout x:Name="BackColorFlyout">
+                                <StackPanel Spacing="8" Width="260">
+                                    <TextBlock Text="Preview background color"/>
+                                    <controls:ColorPicker x:Name="BackPicker" IsAlphaEnabled="False" ColorChanged="BackPicker_ColorChanged"/>
+                                    <Button Content="Reset" Click="BackReset_Click" HorizontalAlignment="Right"/>
+                                </StackPanel>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+                </StackPanel>
+
+                <CheckBox Grid.Column="6" x:Name="AskBeforeDeleteCb" Content="Ask before delete"
+                          HorizontalAlignment="Right" VerticalAlignment="Center" Click="AskBeforeDelete_Click"
+                          ToolTipService.ToolTip="When off, the delete runs straight away without the confirmation dialog"/>
+
+                <Button Grid.Column="7" x:Name="UndoBtn" IsEnabled="False" Click="Undo_Click"
+                        ToolTipService.ToolTip="Put the last deleted font files back">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE7A7;" FontSize="14"/>
+                        <TextBlock x:Name="UndoText" Text="Undo"/>
+                    </StackPanel>
+                </Button>
+
+                <Button Grid.Column="8" x:Name="DeleteSelectedBtn" IsEnabled="False" Click="DeleteSelected_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE74D;" FontSize="14" Foreground="{ThemeResource SystemFillColorCautionBrush}"/>
+                        <TextBlock x:Name="DeleteSelectedText" Text="Delete selected"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </StackPanel>
+
+        <!-- Active folder page -->
+        <ContentPresenter Grid.Row="3" x:Name="PageHost"/>
+
+        <!-- Folder commands. Drawn inside the window rather than in a flyout, because a flyout is a
+             child window of its own and can hang over the edge of the app. -->
+        <Grid Grid.Row="0" Grid.RowSpan="4" x:Name="MenuLayer" Visibility="Collapsed">
+            <!-- Only the backdrop closes the menu: a press that reaches the menu itself must not be
+                 swallowed here, or the item under it would never get its Click. -->
+            <Border Background="Transparent" PointerPressed="MenuBackdrop_PointerPressed"/>
+            <Border x:Name="FoldersMenu" HorizontalAlignment="Left" VerticalAlignment="Top"
+                    MinWidth="256" Padding="4" CornerRadius="8" BorderThickness="1"
+                    BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                    Background="{ThemeResource SolidBackgroundFillColorSecondaryBrush}">
+                <!--  The menu grows with every item and the window can shrink under it, so it scrolls
+                      rather than being cut off: the height limit is set when the menu opens.  -->
+                <ScrollViewer x:Name="MenuScroll" VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Auto" MaxHeight="700">
+                <StackPanel Spacing="2">
+                    <Button x:Name="MenuAddFolder" Style="{StaticResource MenuItemButton}" Click="MenuAddFolder_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <FontIcon Glyph="&#xE8F4;" FontSize="16" Width="20"/>
+                            <TextBlock Text="Add folder..."/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="MenuAddWindows" Style="{StaticResource MenuItemButton}" Click="MenuAddWindows_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <FontIcon Glyph="&#xE774;" FontSize="16" Width="20"/>
+                            <TextBlock Text="Add Windows Fonts folder"/>
+                        </StackPanel>
+                    </Button>
+                    <Border Height="1" Margin="8,4" Background="{ThemeResource DividerStrokeColorDefaultBrush}"/>
+                    <Button x:Name="MenuDuplicates" Style="{StaticResource MenuItemButton}" Click="MenuDuplicates_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <FontIcon Glyph="&#xE8C8;" FontSize="16" Width="20"/>
+                            <TextBlock Text="Find duplicate fonts"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="MenuOrganize" Style="{StaticResource MenuItemButton}" Click="MenuOrganize_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <FontIcon Glyph="&#xE8B7;" FontSize="16" Width="20"/>
+                            <TextBlock Text="Organize fonts by family" VerticalAlignment="Center"/>
+                            <FontIcon x:Name="MenuOrganizeChevron" Glyph="&#xE70D;" FontSize="11"
+                                      Width="12" Margin="-6,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <!--  The two sizes the command is offered in, indented under its own item: sorting
+                          every family away leaves a lone Regular file in a folder of one, which is
+                          usually worse than leaving it where it was.  -->
+                    <StackPanel x:Name="OrganizeSub" Visibility="Collapsed" Margin="22,0,0,0">
+                        <Button x:Name="MenuOrganizeBig" Style="{StaticResource MenuItemButton}" Click="MenuOrganizeBig_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <FontIcon Glyph="&#xE8B7;" FontSize="14" Width="18"/>
+                                <TextBlock Text="Families with 3+ files..."/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="MenuOrganizeAll" Style="{StaticResource MenuItemButton}" Click="MenuOrganizeAll_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <FontIcon Glyph="&#xE8B7;" FontSize="14" Width="18"/>
+                                <TextBlock Text="Every family..."/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <Button x:Name="MenuUndoOrganize" Style="{StaticResource MenuItemButton}" Click="MenuUndoOrganize_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <FontIcon Glyph="&#xE7A7;" FontSize="16" Width="20"/>
+                            <TextBlock Text="Undo last organize"/>
+                        </StackPanel>
+                    </Button>
+                    <Border Height="1" Margin="8,4" Background="{ThemeResource DividerStrokeColorDefaultBrush}"/>
+                    <Button x:Name="MenuOpenRecycleBin" Style="{StaticResource MenuItemButton}" Click="MenuOpenRecycleBin_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <FontIcon Glyph="&#xE8DA;" FontSize="16" Width="20"/>
+                            <TextBlock Text="Open Recycle Bin"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="MenuTabNames" Style="{StaticResource MenuItemButton}" Click="MenuTabNames_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <FontIcon Glyph="&#xE8B7;" FontSize="16" Width="20"/>
+                            <TextBlock x:Name="MenuTabNamesText" Text="Long tab names"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="MenuCloseAll" Style="{StaticResource MenuItemButton}" Click="MenuCloseAll_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <FontIcon Glyph="&#xE894;" FontSize="16" Width="20"/>
+                            <TextBlock Text="Close all tabs"/>
+                        </StackPanel>
+                    </Button>
+                    <Border Height="1" Margin="8,4" Background="{ThemeResource DividerStrokeColorDefaultBrush}"/>
+                    <!--  The check keeps its column when unused (opacity, not Visibility), so the three
+                          theme labels stay aligned with the rest of the menu.  -->
+                    <Button x:Name="MenuThemeSystem" Style="{StaticResource MenuItemButton}" Click="MenuThemeSystem_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <FontIcon x:Name="MenuThemeSystemCheck" Glyph="&#xE73E;" FontSize="14" Width="20" Opacity="0"/>
+                            <TextBlock Text="Use system theme"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="MenuThemeLight" Style="{StaticResource MenuItemButton}" Click="MenuThemeLight_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <FontIcon x:Name="MenuThemeLightCheck" Glyph="&#xE73E;" FontSize="14" Width="20" Opacity="0"/>
+                            <TextBlock Text="Light theme"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="MenuThemeDark" Style="{StaticResource MenuItemButton}" Click="MenuThemeDark_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <FontIcon x:Name="MenuThemeDarkCheck" Glyph="&#xE73E;" FontSize="14" Width="20" Opacity="0"/>
+                            <TextBlock Text="Dark theme"/>
+                        </StackPanel>
+                    </Button>
+                    <Border Height="1" Margin="8,4" Background="{ThemeResource DividerStrokeColorDefaultBrush}"/>
+                    <Button x:Name="MenuAbout" Style="{StaticResource MenuItemButton}" Click="MenuAbout_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <FontIcon Glyph="&#xE946;" FontSize="16" Width="20"/>
+                            <TextBlock Text="About"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
